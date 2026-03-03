@@ -159,7 +159,7 @@ function ThreadBlock({ thread, threadIdx, itemId, onUpdate, onAddLine, onDeleteL
                   onChange={e=>{ onUpdate(threadIdx,li,e.target.value); autoResize(e.target); }}
                   onFocus={e=>{ e.target.style.borderBottomColor=C.lightSage; autoResize(e.target); }}
                   onBlur={e=>e.target.style.borderBottomColor="transparent"}
-                  rows={1}
+                  rows={2}
                   style={{ flex:1,background:"transparent",border:"none",borderBottom:"1px solid transparent",fontFamily:"'Jost',sans-serif",fontWeight:300,fontSize:isMobile?"0.9rem":"0.83rem",lineHeight:1.65,color:C.olive,padding:"5px 4px",resize:"none",outline:"none",overflow:"hidden" }}
                 />
                 <button onClick={()=>onDeleteLine(threadIdx,li)}
@@ -176,8 +176,9 @@ function ThreadBlock({ thread, threadIdx, itemId, onUpdate, onAddLine, onDeleteL
   );
 }
 
-function FeedbackCard({ item, status, onStatusChange, onUpdateThreads, visible, isMobile }){
+function FeedbackCard({ item, status, onStatusChange, onUpdateThreads, onDelete, visible, isMobile }){
   if(!visible) return null;
+  const [confirmDelete,setConfirmDelete]=useState(false);
   function handleLineUpdate(ti,li,val){ onUpdateThreads(item.threads.map((t,i)=>i===ti?{...t,lines:t.lines.map((l,j)=>j===li?val:l)}:t)); }
   function handleAddLine(ti)         { onUpdateThreads(item.threads.map((t,i)=>i===ti?{...t,lines:[...t.lines,""]}:t)); }
   function handleDeleteLine(ti,li)   { onUpdateThreads(item.threads.map((t,i)=>i===ti?{...t,lines:t.lines.filter((_,j)=>j!==li)}:t).filter(t=>t.lines.length>0)); }
@@ -200,6 +201,15 @@ function FeedbackCard({ item, status, onStatusChange, onUpdateThreads, visible, 
                 return <button key={key} onClick={()=>onStatusChange(key)} style={{ flex:1,fontFamily:"'DM Mono',monospace",fontSize:"0.52rem",padding:"9px 2px",border:"none",borderRight:`1px solid rgba(255,255,255,0.08)`,background:active?cfg.fg:"transparent",color:active?C.white:"rgba(247,245,220,0.4)",cursor:"pointer",textTransform:"lowercase",fontWeight:active?500:300,minHeight:36 }}>{cfg.label}</button>;
               })}
             </div>
+            {confirmDelete?(
+              <div style={{ display:"flex",alignItems:"center",gap:6,padding:"8px 14px",borderTop:`1px solid rgba(255,255,255,0.08)` }}>
+                <span style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.58rem",color:"rgba(247,245,220,0.7)",flex:1 }}>delete this item?</span>
+                <button onClick={()=>onDelete()} style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.58rem",padding:"5px 12px",borderRadius:"2px",border:"1px solid #8B3A2A",background:"#8B3A2A",color:C.white,cursor:"pointer",minHeight:32 }}>yes, delete</button>
+                <button onClick={()=>setConfirmDelete(false)} style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.58rem",padding:"5px 12px",borderRadius:"2px",border:"1px solid rgba(255,255,255,0.2)",background:"transparent",color:"rgba(247,245,220,0.6)",cursor:"pointer",minHeight:32 }}>cancel</button>
+              </div>
+            ):(
+              <button onClick={()=>setConfirmDelete(true)} style={{ width:"100%",fontFamily:"'DM Mono',monospace",fontSize:"0.58rem",padding:"7px 14px",border:"none",borderTop:`1px solid rgba(255,255,255,0.08)`,background:"transparent",color:"rgba(247,245,220,0.3)",cursor:"pointer",textAlign:"left" }}>delete item</button>
+            )}
           </div>
         ):(
           <div style={{ display:"flex",alignItems:"stretch",height:"100%" }}>
@@ -210,6 +220,18 @@ function FeedbackCard({ item, status, onStatusChange, onUpdateThreads, visible, 
                 return <button key={key} onClick={()=>onStatusChange(key)} style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.56rem",letterSpacing:"0.04em",padding:"0 11px",height:"100%",border:"none",borderRight:`1px solid rgba(255,255,255,0.08)`,background:active?cfg.fg:"transparent",color:active?C.white:"rgba(247,245,220,0.35)",cursor:"pointer",textTransform:"lowercase",fontWeight:active?500:300,minHeight:42,whiteSpace:"nowrap" }}>{cfg.label}</button>;
               })}
             </div>
+            {confirmDelete?(
+              <div style={{ display:"flex",alignItems:"center",gap:6,borderLeft:`1px solid rgba(255,255,255,0.1)`,padding:"0 12px" }}>
+                <span style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.56rem",color:"rgba(247,245,220,0.7)" }}>delete?</span>
+                <button onClick={()=>onDelete()} style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.56rem",padding:"3px 8px",borderRadius:"2px",border:"1px solid #8B3A2A",background:"#8B3A2A",color:C.white,cursor:"pointer" }}>yes</button>
+                <button onClick={()=>setConfirmDelete(false)} style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.56rem",padding:"3px 8px",borderRadius:"2px",border:"1px solid rgba(255,255,255,0.2)",background:"transparent",color:"rgba(247,245,220,0.6)",cursor:"pointer" }}>no</button>
+              </div>
+            ):(
+              <button onClick={()=>setConfirmDelete(true)} style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.58rem",padding:"0 12px",height:"100%",border:"none",borderLeft:`1px solid rgba(255,255,255,0.1)`,background:"transparent",color:"rgba(247,245,220,0.25)",cursor:"pointer",minHeight:42 }}
+                onMouseEnter={e=>e.currentTarget.style.color="rgba(247,245,220,0.7)"}
+                onMouseLeave={e=>e.currentTarget.style.color="rgba(247,245,220,0.25)"}
+              >delete</button>
+            )}
           </div>
         )}
       </div>
@@ -343,6 +365,7 @@ export default function App(){
   const [loading,setLoading]=useState(true);
   const [showModal,setShowModal]=useState(false);
   const [summaryOpen,setSummaryOpen]=useState(true);
+  const [resolvedOpen,setResolvedOpen]=useState(false);
   const saveTimer=useRef(null); const pending=useRef(null);
 
   useEffect(()=>{
@@ -352,6 +375,12 @@ export default function App(){
       setLoading(false);
     })();
   },[]);
+
+  useEffect(()=>{
+    if(loading) return;
+    const t=setTimeout(()=>{ document.querySelectorAll("textarea").forEach(el=>autoResize(el)); },100);
+    return ()=>clearTimeout(t);
+  },[loading]);
 
   const scheduleSave=useCallback((data)=>{
     pending.current=data; setSaveStatus("saving"); clearTimeout(saveTimer.current);
@@ -370,6 +399,13 @@ export default function App(){
     setItems(nextItems);setSections(nextSections);setStatuses(nextStatuses);
     persist(nextItems,nextSections,nextStatuses);
     setTimeout(()=>document.getElementById(`card-${id}`)?.scrollIntoView({behavior:"smooth",block:"start"}),100);
+  }
+  function deleteItem(id){
+    const nextItems=items.filter(i=>i.id!==id);
+    const nextSections=sections.map(s=>({...s,ids:s.ids.filter(sid=>sid!==id)}));
+    const nextStatuses={...statuses}; delete nextStatuses[id];
+    setItems(nextItems); setSections(nextSections); setStatuses(nextStatuses);
+    persist(nextItems,nextSections,nextStatuses);
   }
 
   const counts={open:0,"in-progress":0,"pending-review":0,resolved:0};
@@ -523,11 +559,43 @@ export default function App(){
                 <span style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.58rem",color:C.lightSage,letterSpacing:"0.08em" }}>{visible.length} item{visible.length>1?"s":""}</span>
               </div>
               {section.ids.map(id=>{ const item=items.find(i=>i.id===id); if(!item) return null;
-                return <FeedbackCard key={id} item={item} status={statuses[id]||"open"} onStatusChange={val=>setStatus(id,val)} onUpdateThreads={threads=>updateThreads(id,threads)} visible={filter==="all"||(statuses[id]||"open")===filter} isMobile={isMobile} />;
+                const isResolved=(statuses[id]||"open")==="resolved"; return !isResolved ? <FeedbackCard key={id} item={item} status={statuses[id]||"open"} onStatusChange={val=>setStatus(id,val)} onUpdateThreads={threads=>updateThreads(id,threads)} onDelete={()=>deleteItem(id)} visible={filter==="all"||(statuses[id]||"open")===filter} isMobile={isMobile} /> : null;
               })}
             </div>
           );
         })}
+
+        {/* Resolved section */}
+        {(filter==="all"||filter==="resolved")&&items.some(i=>(statuses[i.id]||"open")==="resolved")&&(
+          <div style={{ marginTop:48 }}>
+            <button onClick={()=>setResolvedOpen(o=>!o)} style={{ width:"100%",background:"none",border:"none",padding:0,cursor:"pointer",display:"flex",alignItems:"baseline",justifyContent:"space-between",marginBottom:resolvedOpen?12:0 }}>
+              <div style={{ display:"flex",alignItems:"baseline",gap:10 }}>
+                <div style={{ fontFamily:"'DM Serif Display',serif",fontSize:isMobile?"1.1rem":"1.25rem",color:C.oliveLight }}>resolved items</div>
+                <span style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.60rem",color:C.doneFg }}>{items.filter(i=>(statuses[i.id]||"open")==="resolved").length} items</span>
+              </div>
+              <div style={{ display:"flex",alignItems:"center",gap:6,flexShrink:0,marginLeft:12 }}>
+                <span style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.60rem",color:C.oliveLight }}>{resolvedOpen?"collapse":"expand"}</span>
+                <span style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.7rem",color:C.doneFg,display:"inline-block",transition:"transform 0.2s",transform:resolvedOpen?"rotate(180deg)":"rotate(0deg)" }}>▾</span>
+              </div>
+            </button>
+            <div style={{ height:2,background:`linear-gradient(to right,${C.doneFg},transparent)`,marginBottom:resolvedOpen?16:0,opacity:0.4 }} />
+            {resolvedOpen&&sections.map(section=>{
+              const resolvedIds=section.ids.filter(id=>(statuses[id]||"open")==="resolved");
+              if(!resolvedIds.length) return null;
+              return (
+                <div key={section.heading}>
+                  <div style={{ fontFamily:"'DM Serif Display',serif",fontSize:isMobile?"1rem":"1.1rem",color:C.oliveLight,marginBottom:8,marginTop:24,paddingBottom:6,borderBottom:`1px solid ${C.creamDeep}`,display:"flex",alignItems:"baseline",gap:10 }}>
+                    {section.heading}
+                    <span style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.56rem",color:C.doneFg,letterSpacing:"0.08em" }}>{resolvedIds.length} resolved</span>
+                  </div>
+                  {resolvedIds.map(id=>{ const item=items.find(i=>i.id===id); if(!item) return null;
+                    return <FeedbackCard key={id} item={item} status="resolved" onStatusChange={val=>setStatus(id,val)} onUpdateThreads={threads=>updateThreads(id,threads)} onDelete={()=>deleteItem(id)} visible={true} isMobile={isMobile} />;
+                  })}
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         {/* Footer */}
         <div style={{ marginTop:48,paddingTop:16,borderTop:`1px solid ${C.creamDeep}`,fontFamily:"'DM Mono',monospace",fontSize:"0.60rem",color:C.oliveLight,letterSpacing:"0.05em" }}>
