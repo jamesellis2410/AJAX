@@ -201,15 +201,7 @@ function FeedbackCard({ item, status, onStatusChange, onUpdateThreads, onDelete,
                 return <button key={key} onClick={()=>onStatusChange(key)} style={{ flex:1,fontFamily:"'DM Mono',monospace",fontSize:"0.52rem",padding:"9px 2px",border:"none",borderRight:`1px solid rgba(255,255,255,0.08)`,background:active?cfg.fg:"transparent",color:active?C.white:"rgba(247,245,220,0.4)",cursor:"pointer",textTransform:"lowercase",fontWeight:active?500:300,minHeight:36 }}>{cfg.label}</button>;
               })}
             </div>
-            {confirmDelete?(
-              <div style={{ display:"flex",alignItems:"center",gap:6,padding:"8px 14px",borderTop:`1px solid rgba(255,255,255,0.08)` }}>
-                <span style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.58rem",color:"rgba(247,245,220,0.7)",flex:1 }}>delete this item?</span>
-                <button onClick={()=>onDelete()} style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.58rem",padding:"5px 12px",borderRadius:"2px",border:"1px solid #8B3A2A",background:"#8B3A2A",color:C.white,cursor:"pointer",minHeight:32 }}>yes, delete</button>
-                <button onClick={()=>setConfirmDelete(false)} style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.58rem",padding:"5px 12px",borderRadius:"2px",border:"1px solid rgba(255,255,255,0.2)",background:"transparent",color:"rgba(247,245,220,0.6)",cursor:"pointer",minHeight:32 }}>cancel</button>
-              </div>
-            ):(
-              <button onClick={()=>setConfirmDelete(true)} style={{ width:"100%",fontFamily:"'DM Mono',monospace",fontSize:"0.58rem",padding:"7px 14px",border:"none",borderTop:`1px solid rgba(255,255,255,0.08)`,background:"transparent",color:"rgba(247,245,220,0.3)",cursor:"pointer",textAlign:"left" }}>delete item</button>
-            )}
+
           </div>
         ):(
           <div style={{ display:"flex",alignItems:"stretch",height:"100%" }}>
@@ -220,18 +212,7 @@ function FeedbackCard({ item, status, onStatusChange, onUpdateThreads, onDelete,
                 return <button key={key} onClick={()=>onStatusChange(key)} style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.56rem",letterSpacing:"0.04em",padding:"0 11px",height:"100%",border:"none",borderRight:`1px solid rgba(255,255,255,0.08)`,background:active?cfg.fg:"transparent",color:active?C.white:"rgba(247,245,220,0.35)",cursor:"pointer",textTransform:"lowercase",fontWeight:active?500:300,minHeight:42,whiteSpace:"nowrap" }}>{cfg.label}</button>;
               })}
             </div>
-            {confirmDelete?(
-              <div style={{ display:"flex",alignItems:"center",gap:6,borderLeft:`1px solid rgba(255,255,255,0.1)`,padding:"0 12px" }}>
-                <span style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.56rem",color:"rgba(247,245,220,0.7)" }}>delete?</span>
-                <button onClick={()=>onDelete()} style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.56rem",padding:"3px 8px",borderRadius:"2px",border:"1px solid #8B3A2A",background:"#8B3A2A",color:C.white,cursor:"pointer" }}>yes</button>
-                <button onClick={()=>setConfirmDelete(false)} style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.56rem",padding:"3px 8px",borderRadius:"2px",border:"1px solid rgba(255,255,255,0.2)",background:"transparent",color:"rgba(247,245,220,0.6)",cursor:"pointer" }}>no</button>
-              </div>
-            ):(
-              <button onClick={()=>setConfirmDelete(true)} style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.58rem",padding:"0 12px",height:"100%",border:"none",borderLeft:`1px solid rgba(255,255,255,0.1)`,background:"transparent",color:"rgba(247,245,220,0.25)",cursor:"pointer",minHeight:42 }}
-                onMouseEnter={e=>e.currentTarget.style.color="rgba(247,245,220,0.7)"}
-                onMouseLeave={e=>e.currentTarget.style.color="rgba(247,245,220,0.25)"}
-              >delete</button>
-            )}
+
           </div>
         )}
       </div>
@@ -245,6 +226,21 @@ function FeedbackCard({ item, status, onStatusChange, onUpdateThreads, onDelete,
         {["client","leaven"].map(author=>{ const cfg=THREAD_CFG[author];
           return <button key={author} onClick={()=>handleAddThread(author)} style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.62rem",letterSpacing:"0.06em",padding:isMobile?"6px 14px":"4px 12px",borderRadius:"2px",border:`1px solid ${cfg.bg}`,background:cfg.bg,color:cfg.fg,cursor:"pointer",minHeight:isMobile?36:"auto" }}>+ {author}</button>;
         })}
+        <div style={{ marginLeft:"auto" }}>
+          {confirmDelete?(
+            <div style={{ display:"flex",alignItems:"center",gap:6 }}>
+              <span style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.60rem",color:C.oliveLight }}>delete this item?</span>
+              <button onClick={()=>onDelete()} style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.60rem",padding:isMobile?"5px 12px":"3px 10px",borderRadius:"2px",border:`1px solid ${C.openFg}`,background:C.openFg,color:C.white,cursor:"pointer",minHeight:isMobile?34:"auto" }}>yes, delete</button>
+              <button onClick={()=>setConfirmDelete(false)} style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.60rem",padding:isMobile?"5px 12px":"3px 10px",borderRadius:"2px",border:`1px solid ${C.creamDeep}`,background:"transparent",color:C.oliveLight,cursor:"pointer",minHeight:isMobile?34:"auto" }}>cancel</button>
+            </div>
+          ):(
+            <button onClick={()=>setConfirmDelete(true)}
+              style={{ fontFamily:"'DM Mono',monospace",fontSize:"0.60rem",letterSpacing:"0.05em",padding:isMobile?"5px 12px":"3px 10px",borderRadius:"2px",border:`1px solid ${C.creamDeep}`,background:"transparent",color:C.oliveLight,cursor:"pointer",minHeight:isMobile?34:"auto" }}
+              onMouseEnter={e=>{e.currentTarget.style.borderColor=C.openFg;e.currentTarget.style.color=C.openFg;}}
+              onMouseLeave={e=>{e.currentTarget.style.borderColor=C.creamDeep;e.currentTarget.style.color=C.oliveLight;}}
+            >delete</button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -551,7 +547,7 @@ export default function App(){
         <div style={{ fontFamily:"'DM Serif Display',serif",fontSize:isMobile?"1.25rem":"1.4rem",color:C.darkGreen,marginBottom:12 }}>feedback detail</div>
         <div style={{ height:2,background:`linear-gradient(to right,${C.lightSage},transparent)`,marginBottom:28 }} />
 
-        {sections.map(section=>{ const visible=section.ids.filter(id=>filter==="all"||(statuses[id]||"open")===filter); if(!visible.length) return null;
+        {sections.map(section=>{ const visible=section.ids.filter(id=>(statuses[id]||"open")!=="resolved"&&(filter==="all"||(statuses[id]||"open")===filter)); if(!visible.length) return null;
           return (
             <div key={section.heading}>
               <div style={{ fontFamily:"'DM Serif Display',serif",fontSize:isMobile?"1.1rem":"1.2rem",color:C.darkGreen,marginBottom:10,marginTop:36,paddingBottom:8,borderBottom:`2px solid ${C.sage}`,display:"flex",alignItems:"baseline",gap:10 }}>
